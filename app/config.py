@@ -59,6 +59,10 @@ TIENDAS_HONDURAS = [
     ("Diunsa", "diunsa.hn"),
     ("Jetstereo", "jetstereo.com"),
     ("Walmart Honduras", "walmart.com.hn"),
+    ("Tecnova", "tecnova.hn"),
+    ("CyD Tecnologia", "cdtechnologia.net"),
+    ("Sycom", "sycomhn.com"),
+    ("Skytek Security", "skyteksecurity.hn")
 ]
 # Lempiras por dólar si no se puede leer la tasa del día
 TASA_LEMPIRA = float(leer("TASA_LEMPIRA", "26.5"))
