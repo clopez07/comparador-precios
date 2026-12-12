@@ -146,6 +146,7 @@ h3{margin:30px 0 4px;font-size:18px}
 .of .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .tienda{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
 .tienda b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px}
+.pais{font-size:11px;font-weight:700;color:var(--mute);border:1px solid currentColor;border-radius:99px;padding:1px 8px;opacity:.85}
 .barato{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:var(--accbg);color:var(--acc);border-radius:99px;padding:2px 9px}
 .of .imgbox{display:grid;place-items:center;height:96px;border-radius:12px;background:linear-gradient(135deg,var(--accbg),var(--bg))}
 .of .t{font-weight:600;font-size:15px;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -166,16 +167,17 @@ h3{margin:30px 0 4px;font-size:18px}
 </style>
 <section id="res" hidden>
   <h3>Todas las opciones</h3>
-  <p class="sub3">De la más barata a la más cara. Las que no muestran precio van al final.</p>
+  <p class="sub3">Primero las de Honduras y luego las de afuera; en cada grupo, de la más barata a la más cara. Las que no muestran precio van al final.</p>
   <div class="lista" id="lista"></div>
 </section>
 <details class="como">
   <summary>¿Cómo decide el agente? (redes neuronales que usa)</summary>
   <ol>
-    <li><b>Búsqueda:</b> Firecrawl consulta Amazon, eBay, AliExpress, Walmart y otras tiendas al mismo tiempo.</li>
-    <li><b>Red neuronal propia:</b> un Transformer multilingüe (MiniLM, 12 capas) convierte la consulta y cada título en vectores de 384 números. Un perceptrón multicapa (769 → 64 → 1) que entrenamos nosotros calcula la probabilidad de que cada resultado <i>sea</i> el producto pedido y descarta fundas, cables y otros modelos.</li>
-    <li><b>Modelo de lenguaje (LLM):</b> lee los textos de las tiendas, saca el precio en dólares sin inventarlo y redacta la recomendación.</li>
-    <li><b>Revisión:</b> el servidor valida la respuesta del LLM y ordena de menor a mayor precio.</li>
+    <li><b>Búsqueda:</b> Firecrawl consulta al mismo tiempo tiendas de Honduras (Diunsa, Jetstereo, Walmart Honduras) y de Estados Unidos (Amazon, eBay, AliExpress, Walmart).</li>
+    <li><b>Prioridad Honduras:</b> se recomienda comprar en Honduras, salvo que afuera salga más de 15 % más barato (afuera hay que sumar envío, aduana y espera). Los lempiras se pasan a dólares con la tasa del día.</li>
+    <li><b>Red neuronal propia:</b> un Transformer multilingüe (MiniLM, 12 capas) convierte la consulta y cada título en vectores de 384 números. Con eso y otras 7 señales (palabras en común, número de modelo, palabras de accesorio…), un perceptrón multicapa (8 → 16 → 8 → 1) que entrenamos nosotros calcula la probabilidad de que cada resultado <i>sea</i> el producto pedido y descarta fundas, cables y otros modelos.</li>
+    <li><b>Modelo de lenguaje (LLM):</b> lee los textos de las tiendas, saca el precio (en lempiras o dólares) sin inventarlo, marca si es usado o dudoso y redacta la recomendación.</li>
+    <li><b>Revisión:</b> el servidor valida la respuesta del LLM, convierte lempiras a dólares, aplica la regla de Honduras y ordena por precio.</li>
   </ol>
   <p class="meta" id="meta"></p>
 </details>
@@ -184,7 +186,7 @@ h3{margin:30px 0 4px;font-size:18px}
 
 <script>
 (function(){
-  var COLOR = { "Amazon":"#e8890c", "eBay":"#2f6fe0", "AliExpress":"#e0382e", "Walmart":"#0b86c9", "Otras tiendas":"#6b7a72" };
+  var COLOR = { "Diunsa":"#c8102e", "Jetstereo":"#111d4a", "Walmart Honduras":"#0b86c9", "Amazon":"#e8890c", "eBay":"#2f6fe0", "AliExpress":"#e0382e", "Walmart":"#0b86c9", "Otras tiendas":"#6b7a72" };
   var $ = function(id){ return document.getElementById(id); };
 
   // Ilustraciones propias (constantes, sin datos externos)
@@ -230,6 +232,10 @@ h3{margin:30px 0 4px;font-size:18px}
     if(t){ box.appendChild(el("div","aviso",t)); }
   }
   function dinero(n){ return "$" + Number(n).toFixed(2); }
+  function precioTexto(o){
+    if(typeof o.precio_hnl === "number") return "L " + o.precio_hnl.toLocaleString("en-US",{minimumFractionDigits:2, maximumFractionDigits:2}) + " (≈ " + dinero(o.precio_usd) + ")";
+    return dinero(o.precio_usd);
+  }
   function paso(n){
     var on = n > 0;
     $("pasos").className = "pasos" + (on ? " on" : "");
@@ -249,7 +255,10 @@ h3{margin:30px 0 4px;font-size:18px}
   function pintar(items, r, producto){
     var porId = {}; items.forEach(function(i){ porId[i.id] = i; });
     var ofertas = (r && Array.isArray(r.ofertas)) ? r.ofertas.filter(function(o){ return porId[o.id]; }) : [];
+    // Honduras primero; dentro de cada país, de menor a mayor precio
     ofertas.sort(function(a,b){
+      var ha = a.pais === "Honduras" ? 0 : 1, hb = b.pais === "Honduras" ? 0 : 1;
+      if(ha !== hb) return ha - hb;
       var pa = typeof a.precio_usd === "number" ? a.precio_usd : Infinity;
       var pb = typeof b.precio_usd === "number" ? b.precio_usd : Infinity;
       return pa - pb;
@@ -271,7 +280,7 @@ h3{margin:30px 0 4px;font-size:18px}
       rec.appendChild(el("h2", null, nombre));
       var linea = el("div");
       if(typeof of.precio_usd === "number"){
-        linea.appendChild(el("span","precio", dinero(of.precio_usd)));
+        linea.appendChild(el("span","precio", precioTexto(of)));
         if(maxP !== null && maxP > of.precio_usd) linea.appendChild(el("span","ahorro","Ahorra " + dinero(maxP - of.precio_usd) + " frente a la más cara"));
       }
       rec.appendChild(linea);
@@ -291,11 +300,12 @@ h3{margin:30px 0 4px;font-size:18px}
       var it = porId[o.id];
       var card = el("div","of");
       var top = el("div","top"); top.appendChild(chipTienda(it.tienda));
+      top.appendChild(el("span","pais", it.pais === "Honduras" ? "Honduras" : "Afuera · + envío"));
       if(minP !== null && o.precio_usd === minP) top.appendChild(el("span","barato","Más barata"));
       card.appendChild(top);
       var box = el("div","imgbox"); box.appendChild(icono(tipoIcono((o.producto || it.titulo) + " " + producto), 44)); card.appendChild(box);
       card.appendChild(el("div","t", o.producto || it.titulo));
-      card.appendChild(typeof o.precio_usd === "number" ? el("div","p", dinero(o.precio_usd)) : el("div","p nd","Precio no visible, ábrala para verlo"));
+      card.appendChild(typeof o.precio_usd === "number" ? el("div","p", precioTexto(o)) : el("div","p nd","Precio no visible, ábrala para verlo"));
       if(o.nota) card.appendChild(el("div","s", o.nota));
       if(typeof it.coincidencia === "number"){
         var pct = Math.round(it.coincidencia * 100);

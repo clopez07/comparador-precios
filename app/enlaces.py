@@ -25,6 +25,11 @@ _RASTREO = re.compile(r"^(srsltid|aff_|utm_|ref|_trk|spm|gclid|fbclid|sk$|sk_|ta
 
 # Patrones de páginas de UN producto, por tienda
 _PRODUCTO = {
+    # Honduras (van primero: "walmart.com.hn" debe ganarle a "walmart.")
+    "walmart.com.hn": re.compile(r"/p/?$"),
+    "jetstereo.": re.compile(r"/product/"),
+    "diunsa.": re.compile(r"-\d{5,}/?$"),
+    "lacuracaonline.": re.compile(r"/p/?$"),
     "amazon.": re.compile(r"/(dp|gp/product|gp/aw/d)/[A-Z0-9]{10}", re.I),
     "ebay.": re.compile(r"/itm/\d+"),
     "walmart.": re.compile(r"/ip/"),

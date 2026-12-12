@@ -1,6 +1,6 @@
 # Agente de compras: comparador de precios con red neuronal
 
-Usted escribe un producto. El agente lo busca en Amazon, eBay, AliExpress, Walmart y otras tiendas, descarta lo que no es el producto (fundas, cables, otros modelos) y recomienda la opción que más conviene, normalmente la de precio más bajo.
+Usted escribe un producto. El agente lo busca **primero en tiendas de Honduras** (Diunsa, Jetstereo, Walmart Honduras) y luego en Amazon, eBay, AliExpress, Walmart y otras tiendas. Descarta lo que no es el producto (fundas, cables, otros modelos) y recomienda la opción que más conviene: la más barata de Honduras, salvo que afuera salga más de 15 % más barato.
 
 Se usa de dos formas, con el mismo agente detrás:
 
@@ -67,12 +67,13 @@ La curva de la pérdida queda en `entrenar/curva_entrenamiento.png`.
 ## Cómo funciona el agente completo
 
 ```
- Página web ─┐                                   ┌─► Firecrawl ─► Amazon, eBay, AliExpress,
-             ├─► app/main.py ─► app/agente.py ───┤               Walmart y otras tiendas
- Telegram ───┘   (FastAPI)       1. buscar       │
+ Página web ─┐                                   ┌─► Firecrawl ─► Honduras: Diunsa, Jetstereo, Walmart HN
+             ├─► app/main.py ─► app/agente.py ───┤               USA: Amazon, eBay, AliExpress, Walmart
+ Telegram ───┘   (FastAPI)       1. buscar       │               y otras tiendas
                                  2. red neuronal ─► descarta lo que no es el producto
-                                 3. LLM ──────────► saca precios y explica
-                                 4. revisar y ordenar de menor a mayor precio
+                                 3. LLM ──────────► saca precios (L o $), marca usados/agotados
+                                 4. revisar: lempiras → dólares (tasa del día) y
+                                    regla de prioridad Honduras (MARGEN_HONDURAS)
 ```
 
 ## Archivos
@@ -181,9 +182,12 @@ Para revisar que todo quedó configurado, abra `https://SU-DIRECCION/health`. De
 - **¿Cómo cabe un Transformer de 118 M de parámetros en 512 MB?** El 80 % de sus parámetros es la tabla de vocabulario (250 mil piezas × 384). `app/preparar_modelo.py` la saca del modelo y la deja en disco. Al consultar, solo se leen las filas de las palabras usadas (`numpy.memmap`). También se usa el tokenizador SentencePiece en lugar de `tokenizer.json`, que ocupaba 300 MB de RAM. Resultado: de ~715 MB a ~350 MB, con **exactamente** los mismos vectores (verificado).
 - **Seguridad:** las claves solo viven en variables de entorno. El webhook de Telegram exige un secreto. El texto de las tiendas se trata como datos, no como órdenes. El servidor revisa la respuesta del LLM (ids que existan, precios válidos) antes de mostrarla.
 
+- **Prioridad Honduras:** comprar en Honduras evita envío, aduana y espera, así que se recomienda la opción hondureña más barata salvo que afuera cueste más de `MARGEN_HONDURAS` (15 %) menos. La regla la aplica el código, no el LLM: si el LLM elige otra cosa, el servidor lo corrige y explica por qué. Los lempiras se pasan a dólares en el código con la tasa del día (open.er-api.com; si falla, `TASA_LEMPIRA`).
+- **¿Por qué las tiendas de Honduras van en una sola consulta?** Firecrawl permite unas 10 consultas por minuto. Las tres tiendas van juntas y se pide el texto de cada página, porque su resumen casi nunca trae el precio. Así también se detecta si el producto está AGOTADO.
+
 ## Siguientes mejoras
 
 - Etiquetar resultados reales de búsquedas y agregarlos a `entrenar/datos_reales.csv`.
 - Entrar a cada página de producto para leer el precio exacto (Firecrawl `/v2/scrape`), porque hoy sale del texto del buscador y a veces no aparece.
 - Guardar el historial de precios y avisar por Telegram cuando baje.
-- Convertir moneda y sumar envío e impuestos a Honduras.
+- Sumar al precio de afuera un estimado de envío e impuestos a Honduras, en lugar de usar un margen fijo.

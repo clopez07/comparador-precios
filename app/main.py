@@ -92,7 +92,7 @@ async def info():
         "requiere_clave": bool(config.CLAVE_ACCESO),
         "red_neuronal": red_neuronal.metodo(),
         "llm": config.CLAUDE_MODEL if config.LLM_PROVIDER == "anthropic" else config.LLM_MODEL,
-        "tiendas": [n for n, _ in config.TIENDAS],
+        "tiendas": [n for n, _ in config.TIENDAS_HONDURAS + config.TIENDAS],
         "telegram": bool(config.TELEGRAM_BOT_TOKEN),
     }
 

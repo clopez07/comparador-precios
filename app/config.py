@@ -53,7 +53,20 @@ MAX_POR_MINUTO = int(leer("MAX_CONSULTAS_POR_MINUTO", "6"))
 MAX_POR_HORA_TOTAL = int(leer("MAX_CONSULTAS_POR_HORA", "60"))
 CLAVE_ACCESO = leer("CLAVE_ACCESO")  # opcional: contraseña para la página web
 
-# Tiendas donde se busca (nombre, dominio). Agregue más aquí.
+# Tiendas de Honduras: se buscan juntas en UNA consulta (Firecrawl permite
+# pocas por minuto) y tienen prioridad. Precios en lempiras.
+TIENDAS_HONDURAS = [
+    ("Diunsa", "diunsa.hn"),
+    ("Jetstereo", "jetstereo.com"),
+    ("Walmart Honduras", "walmart.com.hn"),
+]
+# Lempiras por dólar si no se puede leer la tasa del día
+TASA_LEMPIRA = float(leer("TASA_LEMPIRA", "26.5"))
+# Se recomienda Honduras salvo que USA salga más de este % más barato
+# (comprar afuera suma envío, aduana y espera)
+MARGEN_HONDURAS = float(leer("MARGEN_HONDURAS", "15")) / 100
+
+# Tiendas de Estados Unidos donde se busca (nombre, dominio). Agregue más aquí.
 TIENDAS = [
     ("Amazon", "amazon.com"),
     ("eBay", "ebay.com"),

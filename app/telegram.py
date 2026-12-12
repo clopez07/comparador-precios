@@ -21,7 +21,9 @@ BIENVENIDA = (
     "<code>audífonos sony inalámbricos</code>\n"
     "<code>/buscar licuadora 600 W</code>\n\n"
     "Puede poner presupuesto al final con $: <code>freidora de aire $80</code>\n\n"
-    "Reviso Amazon, eBay, AliExpress, Walmart y otras tiendas, y le digo cuál conviene."
+    "Primero reviso tiendas de Honduras (Diunsa, Jetstereo, Walmart Honduras) y luego "
+    "Amazon, eBay, AliExpress y Walmart de Estados Unidos. Le recomiendo comprar en "
+    "Honduras, salvo que afuera salga bastante más barato."
 )
 
 _ultimas: dict[int, list[float]] = {}
@@ -57,6 +59,14 @@ def separar_presupuesto(texto: str) -> tuple[str, float | None]:
     return texto.strip(), None
 
 
+def _precio(o: dict) -> str:
+    if o.get("precio_usd") is None:
+        return "precio no visible"
+    if o.get("precio_hnl"):
+        return f"L {o['precio_hnl']:,.2f} (≈ ${o['precio_usd']:.2f})"
+    return f"${o['precio_usd']:.2f}"
+
+
 def formatear(resultado: dict, producto: str) -> str:
     e = html.escape
     items = {i["id"]: i for i in resultado["items"]}
@@ -71,21 +81,27 @@ def formatear(resultado: dict, producto: str) -> str:
     rec = items.get(analisis["recomendada_id"])
     if rec:
         o = precio_de.get(rec["id"], {})
-        precio = f" — <b>${o['precio_usd']:.2f}</b>" if o.get("precio_usd") is not None else ""
+        precio = f" — <b>{_precio(o)}</b>" if o.get("precio_usd") is not None else ""
         partes.append(f"⭐ <b>Le conviene:</b> {e(o.get('producto') or rec['titulo'])}{precio}")
         texto_enlace = "Abrir página (varias opciones)" if rec.get("enlace") == "listado" else "Abrir publicación exacta"
-        partes.append(f"🏬 {e(rec['tienda'])} · <a href=\"{e(rec['url'], quote=True)}\">{texto_enlace}</a>")
+        bandera = "🇭🇳 " if rec.get("pais") == "Honduras" else ""
+        partes.append(f"🏬 {bandera}{e(rec['tienda'])} · <a href=\"{e(rec['url'], quote=True)}\">{texto_enlace}</a>")
     if analisis["porque"]:
         partes.append(f"\n💡 {e(analisis['porque'])}")
     if analisis["consejo"]:
         partes.append(f"📦 Antes de pagar: {e(analisis['consejo'])}")
 
-    otras = [o for o in analisis["ofertas"] if not rec or o["id"] != rec["id"]][:5]
+    otras = [o for o in analisis["ofertas"] if not rec or o["id"] != rec["id"]][:6]
     if otras:
-        partes.append("\n<b>Otras opciones</b> (de menor a mayor precio):")
+        partes.append("\n<b>Otras opciones</b> (Honduras primero, de menor a mayor precio):")
+        grupo = None
         for o in otras:
             i = items[o["id"]]
-            precio = f"${o['precio_usd']:.2f}" if o["precio_usd"] is not None else "precio no visible"
+            en_honduras = o.get("pais") == "Honduras"
+            if en_honduras != grupo:
+                grupo = en_honduras
+                partes.append("🇭🇳 <i>En Honduras</i>" if en_honduras else "🌎 <i>Fuera de Honduras (sume envío e impuestos)</i>")
+            precio = _precio(o)
             listado = " (varias opciones)" if i.get("enlace") == "listado" else ""
             partes.append(f"• {precio} · {e(i['tienda'])} · <a href=\"{e(i['url'], quote=True)}\">{e(o['producto'][:50] or i['titulo'][:50])}</a>{listado}")
             if o["nota"]:
