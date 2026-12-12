@@ -1,0 +1,4 @@
+# Para entrenar la red y correr las pruebas en su computadora
+-r requirements.txt
+pytest==9.2.0
+matplotlib==3.11.2

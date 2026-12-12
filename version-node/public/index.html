@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparador de precios</title>
+<meta name="claude:search" content="Comparador de precios de compras en línea. Se escribe un producto y la página busca en Amazon, eBay, AliExpress, Walmart y otras tiendas, junta los precios y recomienda cuál conviene más. Diseño colorido con encabezado verde, tarjetas con íconos, etiqueta de mejor precio y modo claro y oscuro. También se le dice agente de compras o buscador de ofertas.">
+<style>
+:root{--bg:#f4f7f5;--card:#fff;--ink:#16211b;--mute:#62736a;--line:#dfe8e2;--acc:#1f7a4f;--acc2:#12a07a;--accbg:#e4f5ec;--gold:#f5b301;--warn:#7a5200;--warnbg:#fff3cf;--shadow:0 6px 24px rgba(20,60,40,.08)}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1512;--card:#18201c;--ink:#e9f1ec;--mute:#93a69b;--line:#2a362f;--acc:#59d79b;--acc2:#2fbf95;--accbg:#173326;--gold:#ffc83d;--warn:#f1c76a;--warnbg:#352a0e;--shadow:0 6px 24px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#0f5c3b 0%,#12a07a 100%);color:#fff;padding:34px 18px 74px}
+.hero .in{max-width:820px;margin:0 auto;position:relative;z-index:1}
+.hero h1{font-size:clamp(26px,5vw,38px);line-height:1.15;margin:10px 0 8px}
+.hero p{margin:0;opacity:.92;max-width:520px;font-size:17px}
+.chipmark{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:600}
+.hero svg.deco{position:absolute;right:-30px;top:-10px;width:340px;height:260px;opacity:.9}
+@media(max-width:600px){.hero svg.deco{width:220px;opacity:.35}}
+</style>
+<header class="hero">
+  <svg class="deco" viewBox="0 0 340 260" aria-hidden="true">
+    <circle cx="250" cy="110" r="96" fill="rgba(255,255,255,.10)"/>
+    <circle cx="300" cy="190" r="54" fill="rgba(255,255,255,.10)"/>
+    <g transform="translate(150 50) rotate(8)">
+      <path d="M20 40h130l-14 70a14 14 0 0 1-14 11H48a14 14 0 0 1-14-11z" fill="#fff" opacity=".95"/>
+      <path d="M52 40c0-24 14-36 33-36s33 12 33 36" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".95"/>
+      <circle cx="85" cy="78" r="22" fill="#f5b301"/>
+      <text x="85" y="87" text-anchor="middle" font-size="26" font-weight="700" fill="#5a3d00" font-family="system-ui,sans-serif">$</text>
+    </g>
+    <g fill="#f5b301"><circle cx="170" cy="40" r="5"/><circle cx="318" cy="60" r="4"/><circle cx="210" cy="215" r="5"/></g>
+  </svg>
+  <div class="in">
+    <span class="chipmark">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.6 5.6L21 9.5l-4.5 4.3 1.1 6.2L12 17l-5.6 3 1.1-6.2L3 9.5l6.4-.9z"/></svg>
+      Su agente de compras
+    </span>
+    <h1>Encuentre el mejor precio sin abrir mil pestañas</h1>
+    <p>Escriba lo que quiere comprar. Reviso varias tiendas y le digo cuál le conviene.</p>
+  </div>
+</header>
+
+<style>
+main{max-width:820px;margin:-48px auto 0;padding:0 16px 60px;position:relative;z-index:2}
+form{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:16px;display:grid;gap:12px;border:1px solid var(--line)}
+.bar{display:flex;gap:10px}
+.bar .campo{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:0 12px}
+.bar .campo:focus-within{border-color:var(--acc)}
+.bar svg{flex:none;color:var(--mute)}
+input{font:inherit;color:var(--ink);background:transparent;border:0;padding:13px 0;min-width:0;width:100%;outline:none}
+button.go{font:inherit;font-weight:700;border:0;border-radius:12px;padding:0 22px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;cursor:pointer;white-space:nowrap}
+@media(prefers-color-scheme:dark){button.go{color:#08231a}}
+button.go:disabled{opacity:.6;cursor:wait}
+button.go:active{transform:scale(.98)}
+.extra{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.extra label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.extra input{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+.extra input:focus{border-color:var(--acc)}
+.ejemplos{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--mute)}
+.ejemplos button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:5px 12px;cursor:pointer}
+.ejemplos button:hover{border-color:var(--acc);color:var(--acc)}
+@media(max-width:560px){.bar{flex-direction:column}.bar .campo{padding:0 12px}button.go{padding:13px}.extra{grid-template-columns:1fr}}
+</style>
+<main>
+<form id="f">
+  <div class="bar">
+    <div class="campo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" required placeholder="¿Qué quiere comprar? Ej.: audífonos inalámbricos" aria-label="Producto">
+    </div>
+    <button class="go" id="go" type="submit">Buscar y comparar</button>
+  </div>
+  <div class="extra">
+    <label>Presupuesto máximo en dólares (opcional)
+      <input id="max" type="number" min="1" inputmode="decimal" placeholder="Ej.: 50">
+    </label>
+    <label>Se entrega en
+      <input id="pais" value="Honduras">
+    </label>
+  </div>
+  <div class="ejemplos">Pruebe con:
+    <button type="button" data-q="audífonos inalámbricos">Audífonos</button>
+    <button type="button" data-q="licuadora 600 W">Licuadora</button>
+    <button type="button" data-q="laptop 16 GB RAM">Laptop</button>
+    <button type="button" data-q="smartwatch">Reloj inteligente</button>
+    <button type="button" data-q="freidora de aire">Freidora de aire</button>
+  </div>
+</form>
+
+<style>
+.pasos{display:none;gap:8px;margin:18px 0 0;flex-wrap:wrap}
+.pasos.on{display:flex}
+.paso{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px}
+.paso i{width:10px;height:10px;border-radius:50%;background:var(--line);display:inline-block}
+.paso.act{color:var(--ink);border-color:var(--acc)}
+.paso.act i{background:var(--gold);animation:pulso 1s ease-in-out infinite}
+.paso.ok{color:var(--acc)}
+.paso.ok i{background:var(--acc)}
+@keyframes pulso{50%{transform:scale(1.5);opacity:.5}}
+.aviso{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:11px 14px;font-size:14px;margin-top:16px}
+.esq{display:none;margin-top:16px;gap:12px}
+.esq.on{display:grid}
+.esq div{height:84px;border-radius:14px;background:linear-gradient(90deg,var(--line),var(--card),var(--line));background-size:200% 100%;animation:brillo 1.3s linear infinite}
+@keyframes brillo{to{background-position:-200% 0}}
+</style>
+<div class="pasos" id="pasos" role="status" aria-live="polite">
+  <span class="paso" id="p1"><i></i>Buscando en tiendas</span>
+  <span class="paso" id="p2"><i></i>Comparando precios</span>
+  <span class="paso" id="p3"><i></i>Listo</span>
+</div>
+<div id="aviso"></div>
+<div class="esq" id="esq"><div></div><div></div><div></div></div>
+
+<style>
+.rec{margin-top:20px;border-radius:20px;padding:20px;background:var(--card);border:2px solid var(--acc);box-shadow:var(--shadow);display:grid;grid-template-columns:96px 1fr;gap:6px 18px;align-items:start}
+.rec .ico{grid-row:1/4}
+.rec .tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#5a3d00;background:var(--gold);border-radius:99px;padding:3px 11px;justify-self:start}
+.rec h2{margin:2px 0 0;font-size:20px;line-height:1.25;overflow-wrap:anywhere}
+.rec .precio{font-size:34px;font-weight:800;color:var(--acc);line-height:1.1}
+.rec .ahorro{display:inline-block;font-size:13px;font-weight:700;color:var(--acc);background:var(--accbg);border-radius:8px;padding:2px 9px;margin-left:8px;vertical-align:middle}
+.rec .txt{grid-column:1/-1;margin:8px 0 0}
+.rec .txt p{margin:0 0 8px}
+.rec .tip{background:var(--accbg);border-radius:12px;padding:10px 12px;font-size:14px}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:6px;text-decoration:none;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));border-radius:12px;padding:11px 18px}
+@media(prefers-color-scheme:dark){.cta{color:#08231a}}
+@media(max-width:520px){.rec{grid-template-columns:72px 1fr}.rec .precio{font-size:28px}}
+</style>
+<section id="rec" hidden></section>
+
+<style>
+h3{margin:30px 0 4px;font-size:18px}
+.sub3{color:var(--mute);font-size:14px;margin:0 0 12px}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.of{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:8px;align-content:start;transition:transform .15s,box-shadow .15s}
+.of:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.of .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tienda{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
+.tienda b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px}
+.barato{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:var(--accbg);color:var(--acc);border-radius:99px;padding:2px 9px}
+.of .imgbox{display:grid;place-items:center;height:96px;border-radius:12px;background:linear-gradient(135deg,var(--accbg),var(--bg))}
+.of .t{font-weight:600;font-size:15px;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.of .p{font-size:22px;font-weight:800}
+.of .p.nd{font-size:14px;font-weight:500;color:var(--mute)}
+.of .s{color:var(--mute);font-size:13px}
+.of a.ver{font-size:14px;font-weight:700;color:var(--acc);text-decoration:none}
+.of a.ver:hover{text-decoration:underline}
+.pie{color:var(--mute);font-size:13px;margin-top:28px;display:flex;gap:8px}
+</style>
+<section id="res" hidden>
+  <h3>Todas las opciones</h3>
+  <p class="sub3">De la más barata a la más cara. Las que no muestran precio van al final.</p>
+  <div class="lista" id="lista"></div>
+</section>
+<p class="pie"><span aria-hidden="true">ⓘ</span><span>Los precios salen de lo que muestran las tiendas en la búsqueda y pueden haber cambiado. Antes de pagar, abra el enlace y confirme el precio final con envío e impuestos.</span></p>
+</main>
+
+<script>
+(function(){
+  var COLOR = { "Amazon":"#e8890c", "eBay":"#2f6fe0", "AliExpress":"#e0382e", "Walmart":"#0b86c9", "Otras tiendas":"#6b7a72" };
+  var $ = function(id){ return document.getElementById(id); };
+
+  // Ilustraciones propias (constantes, sin datos externos)
+  var S = 'viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
+  var ICONOS = {
+    audifonos: '<svg '+S+'><path d="M10 38V32a22 22 0 0 1 44 0v6"/><rect x="8" y="36" width="10" height="16" rx="4"/><rect x="46" y="36" width="10" height="16" rx="4"/></svg>',
+    laptop: '<svg '+S+'><rect x="12" y="14" width="40" height="28" rx="3"/><path d="M6 50h52l-4-8H10z"/></svg>',
+    celular: '<svg '+S+'><rect x="19" y="6" width="26" height="52" rx="5"/><path d="M28 51h8"/></svg>',
+    reloj: '<svg '+S+'><rect x="18" y="16" width="28" height="32" rx="8"/><path d="M24 16l2-9h12l2 9M24 48l2 9h12l2-9M32 26v8l5 3"/></svg>',
+    cocina: '<svg '+S+'><path d="M16 22h32l-3 30a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4z"/><path d="M14 22h36M26 14h12M32 14v8"/></svg>',
+    tv: '<svg '+S+'><rect x="6" y="12" width="52" height="34" rx="4"/><path d="M22 54h20M32 46v8"/></svg>',
+    zapato: '<svg '+S+'><path d="M6 40c10 0 14-6 16-14l6 4c3 2 8 3 12 4 6 1 14 3 14 10v2H6z"/><path d="M6 46h52"/></svg>',
+    caja: '<svg '+S+'><path d="M32 6 56 18v28L32 58 8 46V18z"/><path d="M8 18l24 12 24-12M32 30v28"/></svg>'
+  };
+  function tipoIcono(t){
+    t = (t || "").toLowerCase();
+    if(/aud[ií]fon|earbud|headphone|airpod|auricular|bocina|speaker/.test(t)) return "audifonos";
+    if(/laptop|notebook|computadora|macbook|chromebook|tablet|ipad/.test(t)) return "laptop";
+    if(/celular|tel[eé]fono|iphone|smartphone|galaxy|phone/.test(t)) return "celular";
+    if(/reloj|watch|smartwatch|pulsera/.test(t)) return "reloj";
+    if(/licuadora|freidora|cafetera|olla|horno|microondas|air fryer|blender|cocina|batidora/.test(t)) return "cocina";
+    if(/\btv\b|televisor|pantalla|monitor|smart tv/.test(t)) return "tv";
+    if(/zapat|tenis|sneaker|bota|calzado|shoe/.test(t)) return "zapato";
+    return "caja";
+  }
+  function icono(tipo, size){
+    var w = el("div","svgico");
+    w.innerHTML = ICONOS[tipo] || ICONOS.caja;
+    var s = w.firstChild; s.setAttribute("width", size); s.setAttribute("height", size);
+    w.style.color = "var(--acc)";
+    return w;
+  }
+
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if(cls) e.className = cls;
+    if(text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+  function esHttps(u){ return typeof u === "string" && u.indexOf("https://") === 0; }
+  function aviso(t){
+    var box = $("aviso"); box.textContent = "";
+    if(t){ box.appendChild(el("div","aviso",t)); }
+  }
+  function dinero(n){ return "$" + Number(n).toFixed(2); }
+  function paso(n){
+    var on = n > 0;
+    $("pasos").className = "pasos" + (on ? " on" : "");
+    ["p1","p2","p3"].forEach(function(id, i){
+      $(id).className = "paso" + (i + 1 < n ? " ok" : (i + 1 === n ? " act" : ""));
+    });
+    if(n === 4){ ["p1","p2","p3"].forEach(function(id){ $(id).className = "paso ok"; }); }
+    $("esq").className = "esq" + (n === 1 || n === 2 ? " on" : "");
+  }
+  function chipTienda(nombre){
+    var t = el("span","tienda");
+    var b = el("b", null, nombre.charAt(0)); b.style.background = COLOR[nombre] || COLOR["Otras tiendas"];
+    t.appendChild(b); t.appendChild(document.createTextNode(nombre));
+    return t;
+  }
+
+  function pintar(items, r, producto){
+    var porId = {}; items.forEach(function(i){ porId[i.id] = i; });
+    var ofertas = (r && Array.isArray(r.ofertas)) ? r.ofertas.filter(function(o){ return porId[o.id]; }) : [];
+    ofertas.sort(function(a,b){
+      var pa = typeof a.precio_usd === "number" ? a.precio_usd : Infinity;
+      var pb = typeof b.precio_usd === "number" ? b.precio_usd : Infinity;
+      return pa - pb;
+    });
+    var precios = ofertas.filter(function(o){ return typeof o.precio_usd === "number"; }).map(function(o){ return o.precio_usd; });
+    var minP = precios.length ? Math.min.apply(null, precios) : null;
+    var maxP = precios.length ? Math.max.apply(null, precios) : null;
+
+    var rec = $("rec"); rec.textContent = ""; rec.hidden = true;
+    var elegida = r && porId[r.recomendada_id] ? porId[r.recomendada_id] : null;
+    if(elegida || (r && r.porque)){
+      rec.className = "rec";
+      var of = elegida ? (ofertas.filter(function(o){ return o.id === elegida.id; })[0] || {}) : {};
+      var nombre = elegida ? (of.producto || elegida.titulo) : producto;
+      var ico = el("div","ico"); var caja = el("div","imgbox"); caja.style.height = "96px"; caja.style.borderRadius = "16px"; caja.style.display = "grid"; caja.style.placeItems = "center"; caja.style.background = "linear-gradient(135deg,var(--accbg),var(--bg))";
+      caja.appendChild(icono(tipoIcono(nombre + " " + producto), 52)); ico.appendChild(caja);
+      rec.appendChild(ico);
+      rec.appendChild(el("span","tag","★ Mi recomendación"));
+      rec.appendChild(el("h2", null, nombre));
+      var linea = el("div");
+      if(typeof of.precio_usd === "number"){
+        linea.appendChild(el("span","precio", dinero(of.precio_usd)));
+        if(maxP !== null && maxP > of.precio_usd) linea.appendChild(el("span","ahorro","Ahorra " + dinero(maxP - of.precio_usd) + " frente a la más cara"));
+      }
+      rec.appendChild(linea);
+      var txt = el("div","txt");
+      if(r.porque) txt.appendChild(el("p", null, r.porque));
+      if(r.consejo) txt.appendChild(el("div","tip","Antes de pagar: " + r.consejo));
+      if(elegida){
+        var a = el("a","cta","Ver en " + elegida.tienda + " →"); a.href = elegida.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+        txt.appendChild(a);
+      }
+      rec.appendChild(txt);
+      rec.hidden = false;
+    }
+
+    var lista = $("lista"); lista.textContent = "";
+    ofertas.forEach(function(o){
+      var it = porId[o.id];
+      var card = el("div","of");
+      var top = el("div","top"); top.appendChild(chipTienda(it.tienda));
+      if(minP !== null && o.precio_usd === minP) top.appendChild(el("span","barato","Más barata"));
+      card.appendChild(top);
+      var box = el("div","imgbox"); box.appendChild(icono(tipoIcono((o.producto || it.titulo) + " " + producto), 44)); card.appendChild(box);
+      card.appendChild(el("div","t", o.producto || it.titulo));
+      card.appendChild(typeof o.precio_usd === "number" ? el("div","p", dinero(o.precio_usd)) : el("div","p nd","Precio no visible, ábrala para verlo"));
+      if(o.nota) card.appendChild(el("div","s", o.nota));
+      var l = el("a","ver","Abrir en la tienda →"); l.href = it.url; l.target = "_blank"; l.rel = "noopener noreferrer";
+      card.appendChild(l);
+      lista.appendChild(card);
+    });
+    $("res").hidden = ofertas.length === 0;
+  }
+
+  document.querySelectorAll(".ejemplos button").forEach(function(b){
+    b.addEventListener("click", function(){ $("q").value = b.getAttribute("data-q"); $("q").focus(); });
+  });
+
+  $("f").addEventListener("submit", async function(ev){
+    ev.preventDefault();
+    var producto = $("q").value.trim();
+    var pais = $("pais").value.trim() || "Honduras";
+    var max = parseFloat($("max").value) || null;
+    if(!producto) return;
+    var btn = $("go"); btn.disabled = true;
+    aviso(""); $("rec").hidden = true; $("res").hidden = true;
+    var temporizador = null;
+    try {
+      paso(1);
+      temporizador = setTimeout(function(){ paso(2); }, 5000);
+      var resp = await fetch("/api/compare", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ producto: producto, pais: pais, max: max })
+      });
+      var datos = await resp.json().catch(function(){ return {}; });
+      clearTimeout(temporizador);
+      if(!resp.ok){ paso(0); aviso(datos.error || "Algo falló en la búsqueda. Intente de nuevo."); return; }
+      if(!datos.items || datos.items.length === 0){
+        paso(0);
+        aviso(datos.fallaron === datos.total ? "No pude leer las tiendas en este momento. Intente de nuevo en un minuto." : "No encontré resultados. Pruebe con otro nombre del producto.");
+        return;
+      }
+      paso(4);
+      if(datos.fallaron) aviso("Algunas tiendas no respondieron, así que la comparación puede estar incompleta.");
+      pintar(datos.items, datos.analisis, producto);
+    } catch(e){
+      clearTimeout(temporizador);
+      paso(0);
+      aviso("No pude comunicarme con el servidor. Revise que esté encendido.");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

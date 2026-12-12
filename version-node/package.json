@@ -1,0 +1,18 @@
+{
+  "name": "comparador-precios",
+  "version": "0.1.0",
+  "description": "Agente que busca un producto en varias tiendas con Firecrawl y recomienda la mejor compra con Claude",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch --env-file=.env src/server.js",
+    "test": "node test/smoke.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

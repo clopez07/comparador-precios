@@ -1,0 +1,14 @@
+# Lo que necesita el servidor (Render instala esto)
+fastapi==0.167.0
+uvicorn[standard]==0.56.0
+httpx==0.29.0
+python-dotenv==1.2.4
+anthropic==2.20.0
+openai==3.66.0
+onnxruntime==1.32.0
+sentencepiece==0.2.3
+huggingface_hub==1.33.0
+onnx==1.23.2
+scikit-learn==1.9.1
+joblib==1.6.0
+numpy==2.4.6
