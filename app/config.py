@@ -2,6 +2,7 @@
 computadora, o la sección "Environment" en Render). Así las claves nunca
 quedan escritas en el código."""
 
+import hashlib
 import os
 from pathlib import Path
 
@@ -40,7 +41,10 @@ UMBRAL_COINCIDENCIA = float(leer("UMBRAL_COINCIDENCIA", "0.4"))
 
 # --- Bot de Telegram ---
 TELEGRAM_BOT_TOKEN = leer("TELEGRAM_BOT_TOKEN")
-TELEGRAM_SECRETO = leer("TELEGRAM_WEBHOOK_SECRET")
+# Telegram solo acepta letras, números, "_" y "-" (máx. 256). Render genera el
+# secreto con "+", "/" y "=", así que se convierte a un hash hexadecimal.
+_secreto = leer("TELEGRAM_WEBHOOK_SECRET")
+TELEGRAM_SECRETO = hashlib.sha256(_secreto.encode()).hexdigest() if _secreto else ""
 # Render llena RENDER_EXTERNAL_URL solo; en otro hosting use URL_PUBLICA
 URL_PUBLICA = leer("URL_PUBLICA", leer("RENDER_EXTERNAL_URL")).rstrip("/")
 
